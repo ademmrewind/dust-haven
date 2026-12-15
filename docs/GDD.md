@@ -172,72 +172,52 @@ Oyuncu oyuna dönünce bir "Tekrar hoş geldin" penceresi çıkar. Pencere ne ka
 
 ### 5.3 Formüller
 
-Bütün değerler `rules` paketinde, veri tablolarından (JSON) ve aşağıdaki fonksiyonlardan üretilir. Tasarımcı tabloyu ezerek (override) belli seviyelerin değerlerini elle düzeltebilir.
+> **Faz 1 kodu kaynaktır.** Değerler `packages/rules/lib/src/buildings.dart` içindedir; tabloları `dart run bin/tables.dart` üretir, ilerleme hızını `dart run bin/simulate.dart [gün] [oturum]` ölçer. Aşağıdaki sayılar 15.12.2026 denge turunun sonucudur.
 
-**Maliyet:**
 ```
-maliyet(L) = taban × g^(L−1)
-g = 1.42  (üretim binaları)     g = 1.48  (Ana Avlu)
-Yakıt maliyeti Ana Avlu 4'ten itibaren eklenir.
-Sonuçlar okunabilirlik için yuvarlanır: <1000 → 10'a, <100k → 100'e, sonra 1000'e.
-```
-
-**Süre (saniye):**
-```
-süre(L) = T0 × 1.75^(L−1)                  L ≤ 8
-süre(L) = T0 × 1.75^7 × 1.45^(L−8)         L > 8
-T0 = 10 sn (üretim binası), 30 sn (Ana Avlu)
-İlk 5 dakikada biten yükseltmeler ücretsiz anında tamamlanır (yeni oyuncu dostu).
+maliyet(L) = taban × g^(L−1)         g = 1.55 (diğer binalar), 1.68 (Ana Avlu)
+yakıt maliyeti: üretim binalarında hedef seviye 6'dan, Ana Avlu'da 5'ten itibaren
+süre(L) = T0 × 1.75^(L−1)                      L ≤ 8
+süre(L) = T0 × 1.75^7 × 1.55^(L−8)             L > 8      T0 = 10 sn (Ana Avlu 30 sn)
+üretim(L) = P0 × L × 1.03^(L−1) × (1 + 0.0025 × Σistasyon)   P0 = 200/sa (yakıt 70/sa)
+ambar kapasitesi(L) = 8000 × 1.45^(L−1) × (1 + 0.01 × Σistasyon)
+asker kapasitesi(L) = 20 × L × (1 + 0.01 × Σistasyon)
+Kalan süre 5 dakikanın altındaysa iş ücretsiz bitirilir.
+Ana Avlu gereklilikleri: hedef L ≥ 2 için Kuyu L−1, L ≥ 3 için Ambar L−1, L ≥ 5 için Muhafız Koğuşu L−1.
 ```
 
-**Üretim (saatlik):**
-```
-üretim(L) = P0 × L × 1.10^(L−1)     P0 = 100/sa
-Tembel hesap: miktar = depodaki + üretim × (şimdi − son_toplama), üst sınır = bina deposu (8 saatlik üretim).
-```
-
-**Ambar koruması:**
-```
-korunan(L) = 500 × 1.38^(L−1)  (kaynak türü başına)
-```
-
-**Hedef tempo:** Ana Avlu 10 seviyesine yaklaşık 1. haftada, 15'e yaklaşık 1. ayda, 20'ye 3–4 ayda ulaşılmalı (ödeme yapmayan aktif oyuncu için). Ana Avlu 1→20 yükseltmelerinin toplam saf süresi ≈ 4 gün 20 saat. Asıl darboğaz kaynaklar olduğu için kuyruk süresinin kendisi yük olmaz.
+**Ölçülen tempo** (simülatör, günde 6 oturum, açgözlü ve ödeme yapmayan oyuncu): Ana Avlu 5 ilk gün, 10 → ~4. gün, 15 → ~13. gün, 20 → ~65. gün. GDD hedefinden (10 → 1. hafta, 15 → 1. ay, 20 → 3–4 ay) orta oyunda biraz hızlı. Prototipte kullanıcı tek başına test edeceği için bilinçli olarak böyle bırakıldı; online sürümden önce yavaşlatılacak.
 
 ### 5.4 Örnek tablolar
 
-**Kuyu** (taban maliyet 60 hurda; yakıt tabanı 20, L3'ten itibaren eklenir)
+**Kuyu**
 
-| Sv | Hurda | Yakıt | Süre | Su/saat |
-|---|---|---|---|---|
-| 1 | 60 | — | 10 sn | 100 |
-| 2 | 85 | — | 18 sn | 220 |
-| 3 | 120 | 40 | 31 sn | 360 |
-| 4 | 170 | 57 | 54 sn | 530 |
-| 5 | 240 | 81 | 1 dk 34 sn | 730 |
-| 6 | 350 | 120 | 2 dk 44 sn | 970 |
-| 8 | 700 | 230 | 8 dk 23 sn | 1.600 |
-| 10 | 1.400 | 470 | 17 dk 37 sn | 2.400 |
-| 12 | 2.800 | 950 | 37 dk | 3.400 |
-| 15 | 8.100 | 2.700 | 1 sa 52 dk | 5.700 |
-| 20 | 46.900 | 15.600 | 12 sa 3 dk | 12.200 |
+| Sv | Maliyet | Süre | Üretim/sa (istasyonsuz) |
+|---|---|---|---|
+| 1 | 60 Hurda | 10 sn | 200 |
+| 2 | 93 Hurda | 18 sn | 412 |
+| 3 | 140 Hurda | 31 sn | 637 |
+| 5 | 350 Hurda | 1 dk 34 sn | 1.126 |
+| 6 | 540 Hurda, 180 Yakıt | 2 dk 44 sn | 1.391 |
+| 8 | 1.300 Hurda, 430 Yakıt | 8 dk 23 sn | 1.968 |
+| 10 | 3.100 Hurda, 1.000 Yakıt | 20 dk 8 sn | 2.610 |
+| 12 | 7.400 Hurda, 2.500 Yakıt | 48 dk 21 sn | 3.322 |
+| 15 | 27.700 Hurda, 9.200 Yakıt | 3 sa | 4.538 |
+| 20 | 248.000 Hurda, 82.700 Yakıt | 1 g 2 sa | 7.014 |
 
-> Not: Erken seviyelerde Rafineri henüz açık olmadığı için Kuyu, Bostan ve Hurdalık L3–L5 arasındaki yakıt maliyeti **görev ödülleriyle** karşılanır ya da bu seviyelerde yakıt maliyeti sıfırlanır (bu tabloda override yapılacak). Prototipte dengelenecek.
+**Ana Avlu**
 
-**Ana Avlu** (tabanlar: hurda 200, su 150; yakıt 80, L4'ten itibaren)
-
-| Sv | Hurda | Su | Yakıt | Süre |
-|---|---|---|---|---|
-| 1 | 200 | 150 | — | 30 sn |
-| 2 | 300 | 220 | — | 52 sn |
-| 3 | 440 | 330 | — | 1 dk 32 sn |
-| 4 | 650 | 490 | 260 | 2 dk 41 sn |
-| 5 | 960 | 720 | 380 | 4 dk 41 sn |
-| 6 | 1.400 | 1.100 | 570 | 8 dk 12 sn |
-| 8 | 3.100 | 2.300 | 1.200 | 25 dk |
-| 10 | 6.800 | 5.100 | 2.700 | 53 dk |
-| 12 | 14.900 | 11.200 | 6.000 | 1 sa 51 dk |
-| 15 | 48.400 | 36.300 | 19.400 | 5 sa 38 dk |
-| 20 | 344.000 | 258.000 | 137.000 | 1 g 12 sa |
+| Sv | Maliyet | Süre |
+|---|---|---|
+| 1 | 150 Su, 200 Hurda | 30 sn |
+| 2 | 250 Su, 340 Hurda | 53 sn |
+| 3 | 420 Su, 560 Hurda | 1 dk 32 sn |
+| 5 | 1.200 Su, 1.600 Hurda, 640 Yakıt | 4 dk 41 sn |
+| 8 | 5.700 Su, 7.600 Hurda, 3.000 Yakıt | 25 dk |
+| 10 | 16.000 Su, 21.300 Hurda, 8.500 Yakıt | 1 sa |
+| 12 | 45.100 Su, 60.200 Hurda, 24.100 Yakıt | 2 sa 25 dk |
+| 15 | 214.000 Su, 285.000 Hurda, 114.000 Yakıt | 9 sa |
+| 20 | 2.864.000 Su, 3.819.000 Hurda, 1.527.000 Yakıt | 3 g 8 sa |
 
 ### 5.5 Kuyruklar ve hızlandırma
 
@@ -247,7 +227,7 @@ korunan(L) = 500 × 1.38^(L−1)  (kaynak türü başına)
   - **3. kuyruk** belli başlı koşullara bağlanır. Taslak koşul: Ana Avlu 15 + Devriye 150. bölüm + özel bir paket. Kesin koşul sonra belirlenecek.
 - **Eğitim kuyrukları:** Üç asker tipinin her biri için ayrı bir eğitim kuyruğu vardır. Asker tipleri: **Kalkanlı** (tank), **Motorlu** (hızlı) ve **Nişancı** (uzak). Bunlara ek olarak 1 araştırma kuyruğu bulunur. Ana ekrandaki kuyruk paneli bütün kuyrukları tek listede gösterir.
 - **Hızlandırıcılar:** 1 dk, 5 dk, 15 dk, 1 sa, 3 sa, 8 sa. Görev ve etkinliklerden bol miktarda gelir.
-- **Akik ile anında bitirme:** `akik = ceil(kalan_dakika^0.85 × 0.6)`. 1 saat ≈ 20 akik, 8 saat ≈ 120 akik.
+- **Akik ile anında bitirme:** `akik = ceil(kalan_dakika^0.85 × 0.6)`. 1 saat = 20 akik, 8 saat = 115 akik. 2. kuyruğun 2 günlük kiralaması 300 Akik.
 - **İttifak yardımı:** Her yardım kalan sürenin %1'ini ya da en az 1 dakikasını keser. En fazla 10 yardım alınır (Telsiz Odası ile 20'ye çıkar).
 
 ### 5.6 Kaynak akışı ve enflasyon kontrolü
@@ -303,11 +283,12 @@ Güç (power) = ATK×1.0 + DEF×0.8 + HP×0.1 + SPD×2   (gösterim ve eşleşti
 
 - **Diziliş:** 5 kahraman, 2 ön ve 3 arka sıra. Ayrıca askerler, kahraman başına "bölük" bonusu olarak savaşa girer: kahramanın canına ve saldırısına `asker_sayısı × birim_çarpanı` kadar ekleme yapılır. Askerler ayrı birim olarak simüle edilmez.
 - **Simülasyon:** Tur tabanlıdır. Her turda birimler hız (SPD) sırasına göre hareket eder. En fazla 20 tur oynanır. 20. turun sonunda savaş bitmezse **savunan kazanır**.
-- **Enerji:** Her vuruş +25 enerji, hasar almak +10 enerji kazandırır. Enerji 100'e ulaşınca birim otomatik olarak ultimate yeteneğini kullanır. PvE'de oyuncu ultimate'i elle de tetikleyebilir. PvP saldırısında da elle tetikleme olabilir (karar Faz 1'de verilecek). Savunma her zaman otomatik oynar.
+- **Enerji:** Her vuruş +25 enerji, hasar almak +6 enerji kazandırır. Enerji 100'e ulaşınca birim otomatik olarak ultimate yeteneğini kullanır. PvE'de oyuncu ultimate'i elle de tetikleyebilir. PvP saldırısında da elle tetikleme olabilir (karar Faz 1'de verilecek). Savunma her zaman otomatik oynar.
 - **Hedef seçimi:** Yakın dövüşçüler karşı ön sıradaki en yakın canlı birime vurur. Ön sıra boşsa arka sıraya geçer. Nişancı en düşük canlı birimi hedefler. Muhafızın alay yeteneği hedef seçimini zorlar.
 - **Hasar formülü:**
   ```
-  hasar = ATK × yetenek_çarpanı × 100/(100 + DEF_etkin) × sınıf_çarpanı × kritik × varyans
+  hasar = ATK × yetenek_çarpanı × 2·ATK/(2·ATK + DEF_etkin) × sınıf_çarpanı × kritik × varyans
+  (ölçekten bağımsız: saldırı ve savunma birlikte büyüse de savaşın tur sayısı değişmez)
   kritik: %10 temel şans, ×1.5
   varyans: [0.95, 1.05]
   ```
@@ -318,18 +299,19 @@ Güç (power) = ATK×1.0 + DEF×0.8 + HP×0.1 + SPD×2   (gösterim ve eşleşti
 
 Devriye, oyunun ana PvE içeriğidir ve tek oyunculu sürümün omurgasını oluşturur. İlk sürümde **300 bölüm** olacak. Bölümler 10'arlı **30 bölgeye** ayrılır ve her 10. bölüm bir patron bölümüdür.
 
-**Zorluk eğrisi (parçalı):**
+**Zorluk eğrisi (parçalı, Faz 1 kodu):**
 ```
 rakip_gücü(1) = 100
-büyüme: 2–50. bölüm ×1.045 | 51–150. bölüm ×1.03 | 151–300. bölüm ×1.02 (her bölümde)
+büyüme: 2–50. bölüm ×1.05 | 51–150. bölüm ×1.015 | 151–300. bölüm ×1.008 (her bölümde)
 patron (n % 10 == 0): ×1.5
+düşman sayısı = min(5, 1 + (n−1) / 7); ilk 5 bölümde tank, ilk 14 bölümde hekim yok
 ```
 
 | Bölüm | 1 | 9 | 10 (patron) | 25 | 50 (patron) | 100 (patron) | 150 (patron) | 200 (patron) | 250 (patron) | 299 | 300 (patron) |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| Rakip gücü | 100 | 142 | 223 | 288 | 1.297 | 5.684 | 24.918 | 67.069 | 180.522 | 317.575 | 485.890 |
+| Rakip gücü | 100 | 148 | 233 | 323 | 1.638 | 3.449 | 7.261 | 10.814 | 16.107 | 15.867 | 23.991 |
 
-İlk 50 bölüm hızlı akar ve oyuncu hızlı güçlendiğini hisseder. Sonrasında eğri yavaşlar, ama patron bölümleri birer "duvar" gibi çalışır: oyuncu bunları aşmak için bina, kahraman ve araştırma tarafında ilerlemek zorunda kalır. Eğrinin oyuncunun güç artışına göre dengelenmesi denge simülatörüyle yapılacak.
+Simülatörde oyuncu ilk gün ~49. bölüme, ~1. ayda ~119. bölüme varıyor ve ~150. bölümde takılıyor. Bunun sebebi, güç artışı sağlayacak araştırma ve ekipman sistemlerinin henüz olmaması. Bu iki sistem eklenince eğri yeniden dengelenecek.
 
 **Rakip kompozisyonu:** Her bölgenin bir teması vardır (örneğin Tuz Gölü akıncıları ya da otoyol yağmacıları). Rakip dizilişi 1–5 birimden oluşur ve bölüm ilerledikçe sınıf karışımı zorlaşır. Bölüm verileri elle yazılmaz, `rules` paketindeki bir üretici tarafından **deterministik** olarak üretilir. Tasarımcı istediği bölümü elle de düzeltebilir.
 
