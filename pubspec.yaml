@@ -1,0 +1,7 @@
+name: dust_haven_workspace
+publish_to: none
+environment:
+  sdk: ^3.14.2
+workspace:
+  - packages/rules
+  - app
