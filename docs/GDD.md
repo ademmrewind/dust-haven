@@ -49,7 +49,26 @@ Felaketten yıllar sonra Anadolu'da hayatta kalanlar, yıkılmış şehirlerin a
 
 ## 3. Oyun adı önerileri (karar bekliyor)
 
-Google Play'de 15.12.2026 tarihinde web aramasıyla çakışma kontrolü yapıldı. **Yayından önce Play Console'da ve TÜRKPATENT'te tekrar kontrol edilmeli.**
+**Karar (15.12.2026):** Oyun yalnızca Türkiye'de oynanmayacak, bu yüzden adın **uluslararası** olması gerekiyor. Türkçe adlar ileride TR mağaza alt başlığı olarak kullanılabilir.
+
+### 3.1 Uluslararası adaylar
+
+Çakışma kontrolü web aramasıyla yapıldı (15.12.2026). Yayından önce Play Console, App Store ve EUIPO/USPTO'da tekrar kontrol edilmeli.
+
+| Ad | Neden | Çakışma kontrolü |
+|---|---|---|
+| **Dust Haven** | "Tozun içindeki sığınak". Kısa, anlamı açık, telaffuzu kolay | Tam eşleşme bulunmadı. Risk düşük. |
+| **Rustwind** | "Pas rüzgârı". Tek kelime, marka olarak güçlü | Tam eşleşme yok. Yalnızca itch.io'da "Rustwing" adlı bir demo var. Risk düşük. |
+| **Caravanserai** | Temanın özü, kültürel imza | Eşleşme yok. Yabancı oyuncu için yazımı zor. |
+| **Ashen Road** | "Kül yolu" | Eşleşme yok. "Ashen Dungeon" adlı bir oyun var, ama uzak. |
+| ~~Last Caravan~~ | — | Tam eşleşme yok, ama "Last ..." ile başlayan çok oyun var (Last War, Last Shelter, Last Fortress). Ayırt edici değil. |
+| ~~Dustborne~~ | — | Quantic Dream'in "Dustborn" oyununa çok yakın. **Kullanılmaz.** |
+
+**Öneri:** **Dust Haven**. Gerekirse alt başlık eklenebilir: "Dust Haven: Caravan Survival".
+
+### 3.2 İlk Türkçe adaylar (yalnızca TR alt başlığı için)
+
+Google Play'de 15.12.2026 tarihinde web aramasıyla çakışma kontrolü yapıldı.
 
 | Ad | Anlam / alt başlık önerisi | Çakışma kontrolü |
 |---|---|---|
@@ -59,7 +78,6 @@ Google Play'de 15.12.2026 tarihinde web aramasıyla çakışma kontrolü yapıld
 | **Kül Yolu** | Kısa, akılda kalıcı | Mağazada eşleşme bulunmadı. |
 | **Tuz ve Kül** | Tuz Gölü göndermesi | Tam eşleşme yok, ama "Dust & Salt" (Toz ve Tuz) adlı bir oyun var. İsim çok yakın, **önerilmez**. |
 
-**Öneri:** "Son Kervan". Kısa, Türkçe söylenişi kolay, uluslararası adı "The Last Caravan" olarak düşünülebilir. İngilizce ad için ayrıca kontrol gerekir.
 
 ---
 
@@ -123,7 +141,34 @@ Google Play'de 15.12.2026 tarihinde web aramasıyla çakışma kontrolü yapıld
 | **Telsiz Odası** | İttifak üyeliği, yardım sayısı | Ana Avlu 5 | 20 |
 | *(Sonra)* Hamam | İyileştirme hızı ve moral bonusu | Faz 4+ | — |
 
-**Kural:** Hiçbir bina Ana Avlu seviyesini geçemez. Ana Avlu L seviyesine yükseltilirken önce belirli binaların L−1 seviyesine gelmiş olması istenir (örneğin Ambar ve Sur).
+**Kural:** Hiçbir bina Ana Avlu seviyesini geçemez. Ana Avlu L seviyesine yükseltilirken önce belirli binaların L−1 seviyesine gelmiş olması istenir (örneğin Ambar ve Sur). Gereklilik ekranında eksik olan binanın yanında "Git" butonu bulunur.
+
+### 5.2.1 Bina içi istasyonlar (karar: evet)
+
+Her bina, içinde ayrı ayrı yükseltilen **istasyonlardan** oluşur. Örnekler: Kuyu'da pompalar, Bostan'da tarhlar, Hurdalık'ta söküm tezgâhları, Muhafız Koğuşu'nda talim mankenleri.
+
+- **Bina seviyesi** büyük ve yavaş adımdır. Binanın yükseltilmesi zamanlayıcı ve inşaat kuyruğu gerektirir. Bina seviyesi yükseldikçe yeni istasyon yuvaları açılır ve istasyonların seviye tavanı yükselir.
+- **İstasyon seviyesi** küçük ve hızlı adımdır. **Ucuzdur, anında biter ve kuyruk kullanmaz.** Oyuncu her oturumda "birkaç istasyon yükselttim" hissini yaşar.
+- **Karar:** İstasyon yükseltmeleri **çok kaynak harcatmayacak**. Asıl kaynak tüketen yer bina seviyeleridir.
+
+```
+istasyon_yuvası(L) = min(10, 2 + floor(L / 2))           # L1: 2 yuva, L16: 10 yuva
+istasyon_tavanı(L) = 2 × L                               # bina 16 → istasyon en fazla 32
+istasyon_maliyeti(s) = 20 × 1.16^(s−1)   (tek kaynak, binanın ürettiği değil, ondan farklı bir kaynak)
+bina_üretimi = üretim(L) × (1 + 0.005 × Σ istasyon_seviyeleri)
+```
+
+| İstasyon sv. | 1 | 5 | 10 | 20 | 30 | 40 |
+|---|---|---|---|---|---|---|
+| Maliyet | 20 | 36 | 76 | 336 | 1.480 | 6.530 |
+
+Karşılaştırma için: Kuyu'nun 20. bina seviyesi 46.900 hurdaya mal oluyor. En pahalı istasyon yükseltmesi bile bunun yaklaşık %14'ü kadar.
+
+- Dolu istasyonlar etkisini hemen gösterir: bina ekranında "Üretim 40,01 **+0,39**" gibi bir önizleme ve tamamlanma yüzdesi görünür.
+
+### 5.2.2 Çevrimdışı kazanç
+
+Oyuncu oyuna dönünce bir "Tekrar hoş geldin" penceresi çıkar. Pencere ne kadar süre çevrimdışı kalındığını ve her kaynaktan ne kadar üretildiğini gösterir. Çevrimdışı üretim **en fazla 12 saat** birikir.
 
 ### 5.3 Formüller
 
@@ -196,7 +241,11 @@ korunan(L) = 500 × 1.38^(L−1)  (kaynak türü başına)
 
 ### 5.5 Kuyruklar ve hızlandırma
 
-- **İnşaat kuyruğu:** 1 ücretsiz. 2. kuyruk sezon kartıyla ya da "Usta" kahramanıyla açılır (geçici). Kalıcı 2. kuyruk ise Ana Avlu 8 görev zincirinin ödülüdür; böylece ödeme yapmayan oyuncu da kalıcı ikinci kuyruğa ulaşabilir.
+- **İnşaat kuyruğu (karar):**
+  - **1. kuyruk** ücretsizdir. Oyuncu başlangıçta tek bir inşaat kuyruğuyla oynar.
+  - **2. kuyruk** belli bir ücretle alınır. İki seçenek prototipte denenecek: (a) Akik ile süreli kiralama (örneğin 2 gün), (b) gerçek parayla tek seferlik kalıcı paket.
+  - **3. kuyruk** belli başlı koşullara bağlanır. Taslak koşul: Ana Avlu 15 + Devriye 150. bölüm + özel bir paket. Kesin koşul sonra belirlenecek.
+- **Eğitim kuyrukları:** Üç asker tipinin her biri için ayrı bir eğitim kuyruğu vardır. Asker tipleri: **Kalkanlı** (tank), **Motorlu** (hızlı) ve **Nişancı** (uzak). Bunlara ek olarak 1 araştırma kuyruğu bulunur. Ana ekrandaki kuyruk paneli bütün kuyrukları tek listede gösterir.
 - **Hızlandırıcılar:** 1 dk, 5 dk, 15 dk, 1 sa, 3 sa, 8 sa. Görev ve etkinliklerden bol miktarda gelir.
 - **Akik ile anında bitirme:** `akik = ceil(kalan_dakika^0.85 × 0.6)`. 1 saat ≈ 20 akik, 8 saat ≈ 120 akik.
 - **İttifak yardımı:** Her yardım kalan sürenin %1'ini ya da en az 1 dakikasını keser. En fazla 10 yardım alınır (Telsiz Odası ile 20'ye çıkar).
@@ -264,6 +313,32 @@ Güç (power) = ATK×1.0 + DEF×0.8 + HP×0.1 + SPD×2   (gösterim ve eşleşti
   ```
 - **Rastgelelik:** Savaşa özgü bir `seed` ile çalışan bir PRNG (örneğin xorshift128+) kullanılır. Aynı seed ve aynı girdi her zaman aynı sonucu verir. Sunucu savaşı simüle edip sonucu kaydeder, istemci aynı simülasyonu çalıştırarak tekrarı (replay) oynatır.
 - **Sonuç:** 3 yıldız sistemi kullanılır. ★ kazandın, ★★ hiç kahraman kaybetmedin, ★★★ 10 turdan önce bitirdin. Yıldızlar PvE ödüllerini ve PvP puanını belirler.
+
+### 6.4.1 Devriye: 300 bölümlük PvE seferi (karar)
+
+Devriye, oyunun ana PvE içeriğidir ve tek oyunculu sürümün omurgasını oluşturur. İlk sürümde **300 bölüm** olacak. Bölümler 10'arlı **30 bölgeye** ayrılır ve her 10. bölüm bir patron bölümüdür.
+
+**Zorluk eğrisi (parçalı):**
+```
+rakip_gücü(1) = 100
+büyüme: 2–50. bölüm ×1.045 | 51–150. bölüm ×1.03 | 151–300. bölüm ×1.02 (her bölümde)
+patron (n % 10 == 0): ×1.5
+```
+
+| Bölüm | 1 | 9 | 10 (patron) | 25 | 50 (patron) | 100 (patron) | 150 (patron) | 200 (patron) | 250 (patron) | 299 | 300 (patron) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Rakip gücü | 100 | 142 | 223 | 288 | 1.297 | 5.684 | 24.918 | 67.069 | 180.522 | 317.575 | 485.890 |
+
+İlk 50 bölüm hızlı akar ve oyuncu hızlı güçlendiğini hisseder. Sonrasında eğri yavaşlar, ama patron bölümleri birer "duvar" gibi çalışır: oyuncu bunları aşmak için bina, kahraman ve araştırma tarafında ilerlemek zorunda kalır. Eğrinin oyuncunun güç artışına göre dengelenmesi denge simülatörüyle yapılacak.
+
+**Rakip kompozisyonu:** Her bölgenin bir teması vardır (örneğin Tuz Gölü akıncıları ya da otoyol yağmacıları). Rakip dizilişi 1–5 birimden oluşur ve bölüm ilerledikçe sınıf karışımı zorlaşır. Bölüm verileri elle yazılmaz, `rules` paketindeki bir üretici tarafından **deterministik** olarak üretilir. Tasarımcı istediği bölümü elle de düzeltebilir.
+
+**Diziliş ve savaş kontrolleri (karar):**
+- **Hızlı diziliş:** Tek tuşla en güçlü 5 kahraman dizilir. Oyuncunun yalnızca 2 kahramanı varsa 2'si dizilir. Oyuncu dizilişi elle de değiştirebilir.
+- **1–9. bölümler:** Savaş 1x hızda oynanır ve oyuncu her şeyi elle yapar (yetenekleri kendisi basar).
+- **10. bölümden itibaren:** **2x hız** düğmesi açılır.
+- **25. bölümden itibaren:** **Otomatik** düğmesi açılır. Düğmeye basıldığında kahramanlar yeteneklerini kendileri kullanır ve savaş kendi kendine oynanır.
+- Ödüller: İlk geçişte kaynak, Tecrübe Kitabı, kahraman parçası ve Akik verilir. Patron bölümlerinde ödül daha büyüktür. Geçilen bölümler, zamana bağlı pasif bir "devriye geliri" üretir. Bu gelir, geçilen en yüksek bölüme göre artar ve çevrimdışı kazanca dahil edilir.
 
 ### 6.5 Başlangıç kadrosu (özgün karakter örnekleri)
 
@@ -406,13 +481,15 @@ toplam ganimet ≤ saldırganın taşıma kapasitesi (askerlerden gelir)
 
 | Ürün | İçerik | Not |
 |---|---|---|
-| **Sezon Kartı** (ücretsiz ve premium yol) | 50 kademe, kozmetik + kaynak + çağrı mührü + 2. inşaat kuyruğu (sezon boyunca) | Ana gelir kalemi. Fiyatı en düşük fiyat basamaklarından biri olacak. |
+| **Sezon Kartı** (ücretsiz ve premium yol) | 50 kademe, kozmetik + kaynak + çağrı mührü | Ana gelir kalemi. Fiyatı en düşük fiyat basamaklarından biri olacak. |
 | **Aylık Kart** | 30 gün boyunca her gün Akik | Değer/fiyat oranı en yüksek ürün |
 | **Kahraman paketleri** | Belirli bir kahramanın parçaları + kaynak | Belirli bir kahramanın parçaları satılır, kör kutu yerine öncelikli ürün budur |
 | **Başlangıç paketi** | Tek seferlik, Ana Avlu 5'te teklif edilir | — |
 | **Hızlandırıcı / kaynak paketleri** | — | — |
 | **Kozmetik** | Han görünümü, kahraman kıyafeti, profil çerçevesi | Güç vermez |
-| **Ödüllü reklam** (isteğe bağlı) | Günde en fazla 5 reklam. Karşılığında küçük hızlandırma ya da sefer bonusu | Zorunlu reklam yok |
+| **İnşaat kuyruğu** | 2. kuyruk (süreli ya da kalıcı) | Bkz. §5.5 |
+
+**Karar: Oyunda hiç reklam yok.** Ödüllü reklam da yok.
 
 ### 10.2 Etik sınırlar (bağlayıcı)
 
@@ -602,7 +679,7 @@ command_log(player_id, client_command_id, type, payload JSONB, server_ts, result
 | Faz | Süre | Çıktı | Bitti sayılması için |
 |---|---|---|---|
 | **0 — GDD** | 1–2 hafta | Bu doküman, ad ve tema kararı | Kullanıcı onayı |
-| **1 — Tek oyunculu çekirdek prototip** | 6–8 hafta | `rules` paketi (ekonomi, kahraman, savaş) + Flutter/Flame istemcisi. Yerel durum, sahte sunucu saati. 6 bina, 8 kahraman, 15 PvE bölümü, sefer | Bir oyuncu 1 saat oynayıp Ana Avlu 5'e çıkabiliyor. Denge simülatörü çalışıyor. |
+| **1 — Tek oyunculu oyun (yalnızca kullanıcının testi için)** | 6–8 hafta | `rules` paketi (ekonomi, istasyonlar, kahraman, savaş, 300 bölüm üretici) + Flutter/Flame istemcisi. **Tamamen çevrimdışı**, durum cihazda saklanıyor. Binalar ve istasyonlar, kuyruklar, çevrimdışı kazanç, kahraman çağrısı, Devriye, araştırma. Android APK. | Kullanıcı kendi telefonunda günlerce oynayıp ilerleyebiliyor. Denge simülatörü çalışıyor. |
 | **2 — Oyun hissi** | 4 hafta | Animasyon, ses, VFX, öğretici, görsel stil uygulaması, ilk 30 dakika akışı | 5 test oyuncusunun 4'ü öğreticiyi yardımsız bitiriyor |
 | **3 — Online** | 6 hafta | Dart sunucu, kimlik doğrulama, sunucu yetkili ekonomi, asenkron PvP, ittifak (yardım, sohbet, boss), sıralama, bildirimler | Kapalı beta (20–50 kişi). Hile denemeleri (saat değiştirme, komut tekrarı) başarısız oluyor. |
 | **4 — Gelir modeli + TR soft launch** | 3–4 hafta | Mağaza, sezon kartı, makbuz doğrulama, analitik, mağaza sayfası | Google Play TR'de yayın. D1/D7 ölçülüyor. |
@@ -623,10 +700,18 @@ command_log(player_id, client_command_id, type, payload JSONB, server_ts, result
 
 ---
 
-## 15. Açık sorular
+## 15. Kararlar ve açık sorular
 
+**Verilen kararlar (15.12.2026):**
+- Devriye: 300 bölüm, hızlı diziliş, 10. bölümde 2x hız, 25. bölümde otomatik savaş (§6.4.1).
+- İnşaat: 1 ücretsiz kuyruk, 2. kuyruk ücretli, 3. kuyruk özel koşullarla (§5.5).
+- Reklam yok.
+- Bina içi istasyonlar var. İstasyon yükseltmeleri ucuz (§5.2.1).
+- İlk sürüm tek oyunculu ve çevrimdışı, yalnızca test için. Online kısım sonra gelecek.
+- Oyunun adı uluslararası olacak.
+- Repo: GitHub'da private.
+
+**Açık sorular:**
 1. Tema A, B ya da C mi? (Öneri: A, Kızıl Toz — Kervan Yolu)
-2. Oyunun adı? (Öneri: "Son Kervan")
-3. PvP saldırısında ultimate'i elle tetiklemek mümkün olsun mu, yoksa yalnızca otomatik mi?
-4. Sezon kartında 2. inşaat kuyruğu yer alsın mı? Yoksa bu fazla "kazanmak için öde" sayılır mı?
-5. Ödüllü reklam olsun mu?
+2. Uluslararası ad ne olacak? (Öneri: Dust Haven)
+3. 3. inşaat kuyruğunun kesin koşulu ne olacak?
