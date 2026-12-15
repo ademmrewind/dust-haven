@@ -46,7 +46,7 @@ class GameController extends Notifier<Game> {
     final game = Game(s ?? GameState.initial(t));
     if (s != null) {
       final rep = game.openSession(t);
-      if (rep.awaySeconds >= 60 && !rep.gained.isEmpty) pendingReport = rep;
+      if (rep.awaySeconds >= 300 && !rep.gained.isEmpty) pendingReport = rep;
     } else {
       game.quickFormation();
     }
@@ -89,7 +89,7 @@ class GameController extends Notifier<Game> {
     final rep = state.openSession(now());
     _save(state);
     state = state;
-    return rep.awaySeconds >= 60 && !rep.gained.isEmpty ? rep : null;
+    return rep.awaySeconds >= 300 && !rep.gained.isEmpty ? rep : null;
   }
 
   void pause() {

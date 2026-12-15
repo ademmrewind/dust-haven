@@ -1,8 +1,4 @@
-"""Kuyu odası denemesi: kervansaray taşından kesit oda, içinde 3 pompa.
-
-Çalıştırma:
-  blender -b --python art/blender/well_room.py
-"""
+"""Oda ve eşya parçaları: zemin, taş duvar, kemer, pompa, varil, sandık, kilim."""
 import math
 import os
 import sys
@@ -116,25 +112,3 @@ def kilim(x, y):
         C.box(f"Kilim_f{k}", (0.02, 0.06, 0.01), (x - 0.75 + k * 0.25 - 0.0, y - 0.5, 0.05), C.mat("sand"))
 
 
-def build():
-    scene = C.reset()
-    floor()
-    wall("BackWall", 4.2, "x", 2.0)
-    wall("LeftWall", 4.2, "y", -2.0)
-    arch("BackArch", (-0.2, 1.98), 0.7, 0.95, "x")
-    arch("LeftArch", (-1.98, 0.6), 0.55, 0.7, "y")
-    pump("Pump1", -1.15, 1.3)
-    pump("Pump2", 0.55, 1.3)
-    pump("Pump3", -1.25, -0.35, rot_z=math.radians(-90))
-    barrel("Barrel1", 1.6, 1.55)
-    barrel("Barrel2", 1.25, 1.65, color="tile")
-    crate("Crate1", -1.55, -1.5)
-    crate("Crate2", -1.55, -1.5, s=0.3, z=0.4, rz=R(20))
-    kilim(0.5, -0.6)
-    C.outline(scene)
-    C.sun()
-    C.iso_camera(scene, ortho_scale=6.6, target=(0, 0, 0.55))
-    C.render(os.path.join(C.OUT, "well_room.png"))
-
-
-build()

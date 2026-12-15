@@ -18,7 +18,7 @@ void main() {
       child: const DustHavenApp(),
     ));
     await tester.pump();
-    expect(find.text('Ana Avlu'), findsOneWidget);
+    expect(find.text('Hepsini topla'), findsOneWidget);
     expect(find.text('Avlu 1'), findsOneWidget);
 
     await tester.tap(find.text('Devriye'));

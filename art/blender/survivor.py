@@ -21,8 +21,18 @@ R = math.radians
 
 # Kıyafet takımları: aynı iskelete farklı renkler (oyuncu / düşman / kahraman).
 OUTFITS = {
+    # İşçi ve genel Hancı.
     "hanci": dict(jacket="cloth", pants="wood_dark", scarf="tile", hat="rust", boots="ink"),
+    # Kahraman sınıfları (oyuncu tarafı).
+    "guardian": dict(jacket="metal_dark", pants="shadow", scarf="tile", hat="metal", boots="ink"),
+    "raider": dict(jacket="wood", pants="wood_dark", scarf="brass", hat="dust", boots="ink"),
+    "marksman": dict(jacket="cloth_dark", pants="sand_dark", scarf="sand", hat="cloth", boots="wood_dark"),
+    "medic": dict(jacket="white", pants="stone_dark", scarf="agate", hat="white", boots="wood_dark"),
+    "engineer": dict(jacket="dust", pants="metal_dark", scarf="tile_light", hat="brass", boots="ink"),
+    # Düşmanlar.
     "akinci": dict(jacket="rust", pants="shadow", scarf="agate", hat="black", boots="ink"),
+    "akinci_heavy": dict(jacket="black", pants="shadow", scarf="agate", hat="metal_dark", boots="ink"),
+    "akinci_sniper": dict(jacket="shadow", pants="rust", scarf="dust", hat="rust", boots="ink"),
 }
 
 

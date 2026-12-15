@@ -1,30 +1,59 @@
+import 'package:flame/game.dart' show GameWidget;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:haven_rules/haven_rules.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../game/game_controller.dart';
+import '../scene/base_game.dart';
 import 'building_sheet.dart';
 import 'home_shell.dart';
 import 'theme.dart';
 
-/// Hanın avlusu: kuyruklar ve binalar.
-class BaseScreen extends ConsumerWidget {
+/// Hanın avlusu: Flame sahnesi ve üstünde kuyruk paneli.
+class BaseScreen extends ConsumerStatefulWidget {
   const BaseScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<BaseScreen> createState() => _BaseScreenState();
+}
+
+class _BaseScreenState extends ConsumerState<BaseScreen> {
+  late final BaseGame _scene;
+  bool _queueOpen = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final c = ref.read(gameProvider.notifier);
+    _scene = BaseGame(
+      logic: () => ref.read(gameProvider),
+      now: c.now,
+      onOpenBuilding: (t) => showBuildingSheet(context, t),
+      onCollect: (t) => toast(context, c.run((g, n) => g.collect(t, n))),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final g = ref.watch(gameProvider);
     final now = ref.read(gameProvider.notifier).now();
     final anyPending = BuildingType.values.any((t) => g.pending(t, now) > 0);
-    return ListView(
-      padding: const EdgeInsets.all(12),
+    return Stack(
       children: [
-        const QueuePanel(),
-        const SizedBox(height: 8),
-        Row(children: [
-          const Text('Avlu', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
-          const Spacer(),
-          ChunkyButton(
+        Positioned.fill(child: GameWidget(game: _scene)),
+        Positioned(
+          left: 8,
+          right: 8,
+          top: 8,
+          child: GestureDetector(
+            onTap: () => setState(() => _queueOpen = !_queueOpen),
+            child: _queueOpen ? const QueuePanel() : const QueueChip(),
+          ),
+        ),
+        Positioned(
+          right: 10,
+          bottom: 10,
+          child: ChunkyButton(
             label: 'Hepsini topla',
             icon: Icons.download,
             color: Palette.good,
@@ -32,124 +61,39 @@ class BaseScreen extends ConsumerWidget {
                 ? () => toast(context, ref.read(gameProvider.notifier).run((g, t) => g.collectAll(t)))
                 : null,
           ),
-        ]),
-        const SizedBox(height: 8),
-        GridView.count(
-          crossAxisCount: 2,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 4,
-          crossAxisSpacing: 8,
-          childAspectRatio: 1.05,
-          children: [for (final t in BuildingType.values) BuildingCard(t)],
         ),
       ],
     );
   }
 }
 
-class BuildingCard extends ConsumerWidget {
-  const BuildingCard(this.type, {super.key});
-  final BuildingType type;
+/// Kapalı kuyruk paneli: ilk inşaat ve toplam iş sayısı.
+class QueueChip extends ConsumerWidget {
+  const QueueChip({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final g = ref.watch(gameProvider);
-    final c = ref.read(gameProvider.notifier);
-    final now = c.now();
-    final b = g.state.b(type);
-    final locked = !b.built && g.state.hqLevel < type.unlockHq;
-    final pending = g.pending(type, now);
-    final canUpgrade = g.upgradeBlocker(type, now) == null;
-    return Opacity(
-      opacity: locked ? 0.55 : 1,
-      child: Chunky(
-        color: b.built ? Palette.surface : Palette.sand,
-        onTap: () => showBuildingSheet(context, type),
-        padding: const EdgeInsets.all(10),
-        child: Stack(
-          children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: Palette.dust,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: Palette.ink, width: 2),
-                    ),
-                    child: Icon(buildingIcon(type), color: Colors.white, size: 22),
-                  ),
-                  const Spacer(),
-                  if (b.built)
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: Palette.shadow,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Text('Sv. ${b.level}',
-                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900)),
-                    ),
-                ]),
-                const SizedBox(height: 8),
-                Text(type.label,
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis),
-                const Spacer(),
-                if (locked)
-                  Text('Avlu ${type.unlockHq}\'te açılır',
-                      style: const TextStyle(color: Palette.textSoft, fontWeight: FontWeight.w700))
-                else if (b.upgrading) ...[
-                  Bar(
-                    value: 1 -
-                        g.remainingSeconds(type, now) /
-                            Economy.upgradeSeconds(type, b.level + 1).clamp(1, 1 << 30),
-                    color: Palette.tile,
-                  ),
-                  const SizedBox(height: 2),
-                  Text(fmtDuration(g.remainingSeconds(type, now)),
-                      style: const TextStyle(fontWeight: FontWeight.w800, color: Palette.tile)),
-                ] else if (!b.built)
-                  const Text('Kurulabilir', style: TextStyle(fontWeight: FontWeight.w800, color: Palette.good))
-                else if (type.produces != null)
-                  Text('${fmt(g.rate(type))}/sa',
-                      style: const TextStyle(fontWeight: FontWeight.w700, color: Palette.textSoft))
-                else
-                  Text(type.description,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 12, color: Palette.textSoft)),
-              ],
-            ),
-            if (pending > 0 && type.produces != null)
-              Positioned(
-                right: 0,
-                top: 40,
-                child: GestureDetector(
-                  onTap: () => toast(context, c.run((g, t) => g.collect(type, t))),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: Palette.ink, width: 2),
-                    ),
-                    child: ResAmount(type.produces!, pending),
-                  ),
-                ),
-              ),
-            if (canUpgrade && !b.upgrading)
-              const Positioned(
-                left: 30,
-                top: 0,
-                child: Icon(Icons.arrow_circle_up, color: Palette.good, size: 20),
-              ),
-          ],
+    final now = ref.read(gameProvider.notifier).now();
+    final building = BuildingType.values.where((t) => g.state.b(t).upgrading).toList();
+    final text = building.isEmpty
+        ? 'İnşaat kuyruğu boşta'
+        : '${building.first.label}  ${fmtDuration(g.remainingSeconds(building.first, now))}';
+    return Align(
+      alignment: Alignment.topLeft,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(
+          color: Palette.shadow.withValues(alpha: 0.9),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: Palette.ink, width: 2),
         ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          const Icon(Icons.construction, size: 16, color: Palette.brass),
+          const SizedBox(width: 6),
+          Text(text, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
+          const Icon(Icons.expand_more, color: Colors.white, size: 18),
+        ]),
       ),
     );
   }

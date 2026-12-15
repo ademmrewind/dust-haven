@@ -39,6 +39,10 @@ PALETTE = {
     "white": "#F5EEDC",
     "black": "#1E1A18",
     "fire": "#FFC23D",
+    "leaf": "#6FA34A",
+    "leaf_dark": "#4C7A34",
+    "soil": "#6B4A2E",
+    "glass": "#9FD3D6",
 }
 
 

@@ -40,6 +40,7 @@ dependencies:
   shared_preferences: ^2.5.6
   haven_rules:
     path: ../packages/rules
+  flame: ^1.38.2
 
 dev_dependencies:
   flutter_test:
@@ -62,6 +63,10 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+  assets:
+    - assets/images/chars/
+    - assets/images/rooms/
+    - assets/images/stations/
 
   # To add assets to your application, add an assets section, like this:
   # assets:
