@@ -3,3 +3,4 @@ build/
 *.iml
 .idea/
 pubspec_overrides.yaml
+art/renders/
