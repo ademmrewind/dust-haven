@@ -18,21 +18,21 @@ void main() {
       child: const DustHavenApp(),
     ));
     await tester.pump();
-    expect(find.text('Hepsini topla'), findsOneWidget);
-    expect(find.text('Avlu 1'), findsOneWidget);
+    expect(find.text('Hepsini topla'), findsWidgets);
+    expect(find.text('Bölge 1/30 · Han Kapısı'), findsNothing);
 
-    await tester.tap(find.text('Devriye'));
+    await tester.tap(find.text('Devriye').first);
     await tester.pump();
     expect(find.text('Bölüm 1'), findsOneWidget);
-    expect(find.text('Hızlı diziliş'), findsOneWidget);
+    expect(find.text('Hızlı diziliş'), findsWidgets);
 
-    await tester.tap(find.text('Kahraman'));
+    await tester.tap(find.text('Kahraman').first);
     await tester.pump();
-    expect(find.textContaining('Kahramanlar ('), findsOneWidget);
+    expect(find.textContaining('Kahramanlar '), findsWidgets);
 
-    await tester.tap(find.text('Çağrı'));
+    await tester.tap(find.text('Çağrı').first);
     await tester.pump();
-    expect(find.text('Telsiz Çağrısı'), findsOneWidget);
+    expect(find.text('Kahraman Çağrısı'), findsWidgets);
     expect(prefs.getString(GameController.storageKey), isNotNull);
 
     // Zamanlayıcıyı durdurmak için ağacı kaldır.

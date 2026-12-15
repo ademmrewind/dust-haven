@@ -24,53 +24,53 @@ const chunkyBorder = 2.0;
 const chunkyDepth = 4.0;
 
 Color rarityColor(Rarity r) => switch (r) {
-      Rarity.common => const Color(0xFF9A9182),
-      Rarity.rare => Palette.tile,
-      Rarity.epic => const Color(0xFF7B4BA8),
-      Rarity.legendary => const Color(0xFFD9A21B),
-    };
+  Rarity.common => const Color(0xFF9A9182),
+  Rarity.rare => Palette.tile,
+  Rarity.epic => const Color(0xFF7B4BA8),
+  Rarity.legendary => const Color(0xFFD9A21B),
+};
 
 IconData resIcon(Res r) => switch (r) {
-      Res.water => Icons.water_drop,
-      Res.food => Icons.eco,
-      Res.scrap => Icons.settings,
-      Res.fuel => Icons.local_gas_station,
-      Res.gems => Icons.diamond,
-      Res.seals => Icons.approval,
-    };
+  Res.water => Icons.water_drop,
+  Res.food => Icons.eco,
+  Res.scrap => Icons.settings,
+  Res.fuel => Icons.local_gas_station,
+  Res.gems => Icons.diamond,
+  Res.seals => Icons.approval,
+};
 
 Color resColor(Res r) => switch (r) {
-      Res.water => const Color(0xFF2B8FD6),
-      Res.food => const Color(0xFF4E9F3D),
-      Res.scrap => const Color(0xFF7D7468),
-      Res.fuel => Palette.dust,
-      Res.gems => Palette.agate,
-      Res.seals => Palette.brass,
-    };
+  Res.water => const Color(0xFF2B8FD6),
+  Res.food => const Color(0xFF4E9F3D),
+  Res.scrap => const Color(0xFF7D7468),
+  Res.fuel => Palette.dust,
+  Res.gems => Palette.agate,
+  Res.seals => Palette.brass,
+};
 
 IconData buildingIcon(BuildingType t) => switch (t) {
-      BuildingType.hq => Icons.fort,
-      BuildingType.well => Icons.water_drop,
-      BuildingType.garden => Icons.grass,
-      BuildingType.scrapyard => Icons.build,
-      BuildingType.warehouse => Icons.inventory_2,
-      BuildingType.barracks => Icons.shield,
-      BuildingType.refinery => Icons.local_gas_station,
-    };
+  BuildingType.hq => Icons.fort,
+  BuildingType.well => Icons.water_drop,
+  BuildingType.garden => Icons.grass,
+  BuildingType.scrapyard => Icons.build,
+  BuildingType.warehouse => Icons.inventory_2,
+  BuildingType.barracks => Icons.shield,
+  BuildingType.refinery => Icons.local_gas_station,
+};
 
 IconData classIcon(HeroClass c) => switch (c) {
-      HeroClass.guardian => Icons.shield,
-      HeroClass.raider => Icons.two_wheeler,
-      HeroClass.marksman => Icons.gps_fixed,
-      HeroClass.medic => Icons.healing,
-      HeroClass.engineer => Icons.handyman,
-    };
+  HeroClass.guardian => Icons.shield,
+  HeroClass.raider => Icons.two_wheeler,
+  HeroClass.marksman => Icons.gps_fixed,
+  HeroClass.medic => Icons.healing,
+  HeroClass.engineer => Icons.handyman,
+};
 
 IconData troopIcon(TroopType t) => switch (t) {
-      TroopType.shield => Icons.shield,
-      TroopType.bike => Icons.two_wheeler,
-      TroopType.rifle => Icons.gps_fixed,
-    };
+  TroopType.shield => Icons.shield,
+  TroopType.bike => Icons.two_wheeler,
+  TroopType.rifle => Icons.gps_fixed,
+};
 
 /// 29.300.000 → "29,3M"; 8.400 → "8,4K".
 String fmt(int v) {
@@ -158,9 +158,7 @@ class _ChunkyState extends State<Chunky> {
               color: widget.color,
               borderRadius: BorderRadius.circular(widget.radius),
               border: Border.all(color: Palette.ink, width: chunkyBorder),
-              boxShadow: [
-                BoxShadow(color: Palette.ink, offset: Offset(0, widget.depth - sink)),
-              ],
+              boxShadow: [BoxShadow(color: Palette.ink, offset: Offset(0, widget.depth - sink))],
             ),
             child: widget.child,
           ),
@@ -198,12 +196,11 @@ class ChunkyButton extends StatelessWidget {
       mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        if (icon != null) ...[
-          Icon(icon, color: foreground, size: 20),
-          const SizedBox(width: 6),
-        ],
-        Text(label,
-            style: TextStyle(color: foreground, fontWeight: FontWeight.w900, fontSize: 16)),
+        if (icon != null) ...[Icon(icon, color: foreground, size: 20), const SizedBox(width: 6)],
+        Text(
+          label,
+          style: TextStyle(color: foreground, fontWeight: FontWeight.w900, fontSize: 16),
+        ),
       ],
     );
     return Opacity(
@@ -233,20 +230,20 @@ class ResAmount extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(resIcon(res), size: size + 2, color: resColor(res)),
-          const SizedBox(width: 3),
-          Text(
-            fmt(amount),
-            style: TextStyle(
-              fontWeight: FontWeight.w800,
-              fontSize: size,
-              color: enough ? (color ?? Palette.ink) : Palette.agate,
-            ),
-          ),
-        ],
-      );
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Icon(resIcon(res), size: size + 2, color: resColor(res)),
+      const SizedBox(width: 3),
+      Text(
+        fmt(amount),
+        style: TextStyle(
+          fontWeight: FontWeight.w800,
+          fontSize: size,
+          color: enough ? (color ?? Palette.ink) : Palette.agate,
+        ),
+      ),
+    ],
+  );
 }
 
 /// Maliyet satırı; eksik kaynaklar kırmızı görünür.
@@ -258,14 +255,11 @@ class CostRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Wrap(
-        spacing: 10,
-        runSpacing: 4,
-        alignment: WrapAlignment.center,
-        children: [
-          for (final e in cost.entries)
-            ResAmount(e.key, e.value, enough: have[e.key] >= e.value, color: color),
-        ],
-      );
+    spacing: 10,
+    runSpacing: 4,
+    alignment: WrapAlignment.center,
+    children: [for (final e in cost.entries) ResAmount(e.key, e.value, enough: have[e.key] >= e.value, color: color)],
+  );
 }
 
 class Stars extends StatelessWidget {
@@ -276,13 +270,16 @@ class Stars extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (var i = 0; i < max; i++)
-            Icon(i < count ? Icons.star : Icons.star_border,
-                size: size, color: i < count ? Palette.brass : Palette.textSoft),
-        ],
-      );
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      for (var i = 0; i < max; i++)
+        Icon(
+          i < count ? Icons.star : Icons.star_border,
+          size: size,
+          color: i < count ? Palette.brass : Palette.textSoft,
+        ),
+    ],
+  );
 }
 
 class Bar extends StatelessWidget {
@@ -293,20 +290,20 @@ class Bar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        height: height,
-        decoration: BoxDecoration(
-          color: Palette.sand,
-          borderRadius: BorderRadius.circular(height),
-          border: Border.all(color: Palette.ink, width: 1.2),
-        ),
-        child: FractionallySizedBox(
-          alignment: Alignment.centerLeft,
-          widthFactor: value.clamp(0, 1),
-          child: Container(
-            decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(height)),
-          ),
-        ),
-      );
+    height: height,
+    decoration: BoxDecoration(
+      color: Palette.sand,
+      borderRadius: BorderRadius.circular(height),
+      border: Border.all(color: Palette.ink, width: 1.2),
+    ),
+    child: FractionallySizedBox(
+      alignment: Alignment.centerLeft,
+      widthFactor: value.clamp(0, 1),
+      child: Container(
+        decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(height)),
+      ),
+    ),
+  );
 }
 
 ThemeData buildTheme() {
@@ -327,9 +324,6 @@ ThemeData buildTheme() {
     ),
     bottomSheetTheme: const BottomSheetThemeData(backgroundColor: Palette.bg, showDragHandle: true),
     textTheme: const TextTheme().apply(bodyColor: Palette.ink, displayColor: Palette.ink),
-    snackBarTheme: const SnackBarThemeData(
-      backgroundColor: Palette.ink,
-      behavior: SnackBarBehavior.floating,
-    ),
+    snackBarTheme: const SnackBarThemeData(backgroundColor: Palette.ink, behavior: SnackBarBehavior.floating),
   );
 }

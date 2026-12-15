@@ -9,7 +9,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 final prefsProvider = Provider<SharedPreferences>((ref) => throw UnimplementedError());
 
 /// Faz 1: zaman cihaz saatinden gelir. Online sürümde sunucu saati olacak.
-final clockProvider = Provider<int Function()>((ref) => () => DateTime.now().millisecondsSinceEpoch);
+final clockProvider = Provider<int Function()>(
+  (ref) =>
+      () => DateTime.now().millisecondsSinceEpoch,
+);
 
 final gameProvider = NotifierProvider<GameController, Game>(GameController.new);
 

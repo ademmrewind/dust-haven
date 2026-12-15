@@ -120,13 +120,15 @@ class BattleGame extends FlameGame {
       final h = hits[k];
       final t = views[h.target];
       final delay = 0.08 + k * 0.05;
-      world.add(_Tracer(
-        from: a.muzzle(),
-        to: t.chest(),
-        delay: delay,
-        heavy: heavy,
-        onHit: () => t.hit(h, dies: deaths.contains(h.target)),
-      ));
+      world.add(
+        _Tracer(
+          from: a.muzzle(),
+          to: t.chest(),
+          delay: delay,
+          heavy: heavy,
+          onHit: () => t.hit(h, dies: deaths.contains(h.target)),
+        ),
+      );
     }
   }
 }
@@ -176,7 +178,7 @@ class _Ground extends Component {
 /// Tek bir birim: karakter, can ve enerji çubukları, ad, ultimate ışığı.
 class UnitView extends PositionComponent with HasGameReference<BattleGame>, TapCallbacks {
   UnitView({required this.index, required this.unit, required this.outfit})
-      : super(anchor: Anchor.bottomCenter, size: Vector2(110, 150));
+    : super(anchor: Anchor.bottomCenter, size: Vector2(110, 150));
 
   final int index;
   final Unit unit;
@@ -209,14 +211,16 @@ class UnitView extends PositionComponent with HasGameReference<BattleGame>, TapC
     final (f, flip) = facingFor(home - back);
     actor.face(f, flipped: flip);
     actor.play(Anim.walk);
-    add(MoveToEffect(
-      home,
-      EffectController(duration: 0.9, startDelay: unit.slot * 0.08),
-      onComplete: () {
-        actor.face(mine ? Facing.ur : Facing.dl);
-        actor.play(Anim.idle);
-      },
-    ));
+    add(
+      MoveToEffect(
+        home,
+        EffectController(duration: 0.9, startDelay: unit.slot * 0.08),
+        onComplete: () {
+          actor.face(mine ? Facing.ur : Facing.dl);
+          actor.play(Anim.idle);
+        },
+      ),
+    );
   }
 
   Vector2 chest() => position + Vector2(0, -BattleGame.ppu * 0.65);
@@ -237,8 +241,7 @@ class UnitView extends PositionComponent with HasGameReference<BattleGame>, TapC
 
   void hit(Hit h, {required bool dies}) {
     if (_dead) return;
-    _popup(h.crit ? '-${h.amount}!' : '-${h.amount}', h.crit ? const Color(0xFFFFE08A) : Colors.white,
-        big: h.crit);
+    _popup(h.crit ? '-${h.amount}!' : '-${h.amount}', h.crit ? const Color(0xFFFFE08A) : Colors.white, big: h.crit);
     add(_Spark(Vector2(size.x / 2, size.y - BattleGame.ppu * 0.55)));
     if (dies) {
       _dead = true;
@@ -327,7 +330,9 @@ class UnitView extends PositionComponent with HasGameReference<BattleGame>, TapC
     );
     canvas.drawRRect(
       RRect.fromRectAndRadius(
-          Rect.fromLTWH(x0, top + 7, w * (unit.energy / Battle.energyMax).clamp(0, 1), 3), const Radius.circular(2)),
+        Rect.fromLTWH(x0, top + 7, w * (unit.energy / Battle.energyMax).clamp(0, 1), 3),
+        const Radius.circular(2),
+      ),
       Paint()..color = Palette.energy,
     );
   }
@@ -336,7 +341,7 @@ class UnitView extends PositionComponent with HasGameReference<BattleGame>, TapC
 /// Namludan hedefe uçan mermi izi.
 class _Tracer extends Component {
   _Tracer({required this.from, required this.to, required this.delay, required this.heavy, required this.onHit})
-      : super(priority: 5000);
+    : super(priority: 5000);
 
   final Vector2 from, to;
   final double delay;

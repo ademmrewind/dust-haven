@@ -12,14 +12,14 @@ class Actor extends SpriteAnimationComponent {
     double scaleFactor = 1,
     Facing facing = Facing.dl,
     bool flipped = false,
-  })  : _facing = facing,
-        _flipped = flipped,
-        _scaleFactor = scaleFactor,
-        super(
-          position: position,
-          size: Vector2.all(charFrame),
-          anchor: Anchor(charFoot.x / charFrame, charFoot.y / charFrame),
-        );
+  }) : _facing = facing,
+       _flipped = flipped,
+       _scaleFactor = scaleFactor,
+       super(
+         position: position,
+         size: Vector2.all(charFrame),
+         anchor: Anchor(charFoot.x / charFrame, charFoot.y / charFrame),
+       );
 
   final CharSprites sprites;
   String outfit;

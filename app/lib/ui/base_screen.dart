@@ -7,6 +7,7 @@ import '../game/game_controller.dart';
 import '../scene/base_game.dart';
 import 'building_sheet.dart';
 import 'home_shell.dart';
+import 'kit.dart';
 import 'theme.dart';
 
 /// Hanın avlusu: Flame sahnesi ve üstünde kuyruk paneli.
@@ -53,10 +54,10 @@ class _BaseScreenState extends ConsumerState<BaseScreen> {
         Positioned(
           right: 10,
           bottom: 10,
-          child: ChunkyButton(
+          child: GlossButton(
             label: 'Hepsini topla',
             icon: Icons.download,
-            color: Palette.good,
+            color: GlossColor.green,
             onPressed: anyPending
                 ? () => toast(context, ref.read(gameProvider.notifier).run((g, t) => g.collectAll(t)))
                 : null,
@@ -88,12 +89,18 @@ class QueueChip extends ConsumerWidget {
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: Palette.ink, width: 2),
         ),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          const Icon(Icons.construction, size: 16, color: Palette.brass),
-          const SizedBox(width: 6),
-          Text(text, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
-          const Icon(Icons.expand_more, color: Colors.white, size: 18),
-        ]),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.construction, size: 16, color: Palette.brass),
+            const SizedBox(width: 6),
+            Text(
+              text,
+              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
+            ),
+            const Icon(Icons.expand_more, color: Colors.white, size: 18),
+          ],
+        ),
       ),
     );
   }
@@ -115,44 +122,52 @@ class QueuePanel extends ConsumerWidget {
       if (i < building.length) {
         final t = building[i];
         final cost = g.finishCost(t, now);
-        rows.add(_row(
-          icon: Icons.construction,
-          title: '${t.label} → Sv. ${g.state.b(t).level + 1}',
-          right: fmtDuration(g.remainingSeconds(t, now)),
-          action: cost == 0 ? 'Bitir' : '$cost',
-          actionIcon: cost == 0 ? null : Icons.diamond,
-          onAction: () => toast(context, c.run((g, n) => g.finishNow(t, n))),
-        ));
+        rows.add(
+          _row(
+            icon: Icons.construction,
+            title: '${t.label} → Sv. ${g.state.b(t).level + 1}',
+            right: fmtDuration(g.remainingSeconds(t, now)),
+            action: cost == 0 ? 'Bitir' : '$cost',
+            actionIcon: cost == 0 ? null : Icons.diamond,
+            onAction: () => toast(context, c.run((g, n) => g.finishNow(t, n))),
+          ),
+        );
       } else {
         rows.add(_row(icon: Icons.construction, title: 'İnşaat kuyruğu ${i + 1}', right: 'Boşta'));
       }
     }
     if (slots == 1 && !g.state.secondQueuePermanent) {
-      rows.add(_row(
-        icon: Icons.add_box,
-        title: '2. inşaat kuyruğu (2 gün)',
-        right: '',
-        action: '${Game.rentQueueGems}',
-        actionIcon: Icons.diamond,
-        onAction: () => toast(context, c.run((g, n) => g.rentSecondQueue(n))),
-      ));
+      rows.add(
+        _row(
+          icon: Icons.add_box,
+          title: '2. inşaat kuyruğu (2 gün)',
+          right: '',
+          action: '${Game.rentQueueGems}',
+          actionIcon: Icons.diamond,
+          onAction: () => toast(context, c.run((g, n) => g.rentSecondQueue(n))),
+        ),
+      );
     } else if (g.state.secondQueueUntil > now && !g.state.secondQueuePermanent) {
-      rows.add(_row(
-        icon: Icons.timer,
-        title: '2. kuyruk kalan süre',
-        right: fmtDuration((g.state.secondQueueUntil - now) ~/ 1000),
-      ));
+      rows.add(
+        _row(
+          icon: Icons.timer,
+          title: '2. kuyruk kalan süre',
+          right: fmtDuration((g.state.secondQueueUntil - now) ~/ 1000),
+        ),
+      );
     }
     for (final t in TroopType.values) {
       final job = g.state.training[t];
       if (job == null) continue;
-      rows.add(_row(
-        icon: troopIcon(t),
-        title: '${t.label} eğitimi (${job.count})',
-        right: fmtDuration(((job.endsAt - now) / 1000).ceil().clamp(0, 1 << 30)),
-        action: 'Bitir',
-        onAction: () => toast(context, c.run((g, n) => g.finishTraining(t, n))),
-      ));
+      rows.add(
+        _row(
+          icon: troopIcon(t),
+          title: '${t.label} eğitimi (${job.count})',
+          right: fmtDuration(((job.endsAt - now) / 1000).ceil().clamp(0, 1 << 30)),
+          action: 'Bitir',
+          onAction: () => toast(context, c.run((g, n) => g.finishTraining(t, n))),
+        ),
+      );
     }
     return Chunky(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -168,37 +183,48 @@ class QueuePanel extends ConsumerWidget {
     String? action,
     IconData? actionIcon,
     VoidCallback? onAction,
-  }) =>
-      Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: Row(children: [
-          Icon(icon, size: 18, color: Palette.rust),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(title,
-                style: const TextStyle(fontWeight: FontWeight.w800),
-                overflow: TextOverflow.ellipsis),
+  }) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 4),
+    child: Row(
+      children: [
+        Icon(icon, size: 18, color: Palette.rust),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            title,
+            style: const TextStyle(fontWeight: FontWeight.w800),
+            overflow: TextOverflow.ellipsis,
           ),
-          Text(right, style: const TextStyle(fontWeight: FontWeight.w800, color: Palette.tile)),
-          if (action != null) ...[
-            const SizedBox(width: 8),
-            GestureDetector(
-              onTap: onAction,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: Palette.brass,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: Palette.ink, width: 1.5),
-                ),
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
+        ),
+        Text(
+          right,
+          style: const TextStyle(fontWeight: FontWeight.w800, color: Palette.tile),
+        ),
+        if (action != null) ...[
+          const SizedBox(width: 8),
+          GestureDetector(
+            onTap: onAction,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: Palette.brass,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: Palette.ink, width: 1.5),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
                   if (actionIcon != null) Icon(actionIcon, size: 14, color: Colors.white),
-                  Text(action,
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900)),
-                ]),
+                  Text(
+                    action,
+                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900),
+                  ),
+                ],
               ),
             ),
-          ],
-        ]),
-      );
+          ),
+        ],
+      ],
+    ),
+  );
 }

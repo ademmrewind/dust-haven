@@ -165,8 +165,43 @@ ANIMS = {
 DIRS = {"ur": 180, "dl": 0}
 
 
+def portrait(outfit):
+    """Kahraman kartı için bel üstü portre: alçak açı, hafif yandan."""
+    from mathutils import Vector
+
+    scene = C.reset()
+    rig = build(outfit)
+    pose(rig, arm=0)
+    # Portrede tüfek yok: yüzü kapatmasın.
+    for ch in rig["gun"].children_recursive:
+        ch.hide_render = True
+    rig["arm_l"].rotation_euler = (R(-10), 0, R(-8))
+    rig["arm_r"].rotation_euler = (R(-10), 0, R(8))
+    rig["root"].rotation_euler = (0, 0, R(-20))
+    C.outline(scene, thickness=2.2)
+    C.sun(angle_deg=(55, 0, 20), strength=3.6)
+    cam_data = bpy.data.cameras.new("Cam")
+    cam_data.type = "ORTHO"
+    cam_data.ortho_scale = 1.0
+    cam = bpy.data.objects.new("Cam", cam_data)
+    bpy.context.collection.objects.link(cam)
+    target = Vector((0, 0, 0.8))
+    elev, azim, d = R(12), R(25), 20
+    cam.location = target + Vector((d * math.cos(elev) * math.sin(azim), -d * math.cos(elev) * math.cos(azim),
+                                     d * math.sin(elev)))
+    cam.rotation_euler = (target - cam.location).to_track_quat("-Z", "Y").to_euler()
+    scene.camera = cam
+    scene.render.resolution_x = scene.render.resolution_y = 512
+    bpy.context.view_layer.update()
+    C.render(os.path.join(C.OUT, "portraits", f"{outfit}.png"))
+
+
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    if argv and argv[0] == "portrait":
+        for o in argv[1:] or list(OUTFITS):
+            portrait(o)
+        return
     outfit = argv[0] if argv else "hanci"
     only = argv[1] if len(argv) > 1 else None
     scene = C.reset()

@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../game/game_controller.dart';
 import '../scene/battle_game.dart';
 import 'patrol_screen.dart';
+import 'kit.dart';
 import 'theme.dart';
 
 /// Oyuncunun hız ve otomatik tercihleri (oturum boyunca).
@@ -39,11 +40,8 @@ class _BattleScreenState extends ConsumerState<BattleScreen> {
   void initState() {
     super.initState();
     b.autoPlayer = auto;
-    _scene = BattleGame(
-      battle: b,
-      region: Campaign.stage(widget.stage).region.name,
-      onUnitTap: _requestUlt,
-    )..speed = fast ? 2 : 1;
+    _scene = BattleGame(battle: b, region: Campaign.stage(widget.stage).region.name, onUnitTap: _requestUlt)
+      ..speed = fast ? 2 : 1;
     // Giriş yürüyüşünden sonra savaş başlar.
     Future<void>.delayed(const Duration(milliseconds: 1300), () {
       if (mounted) _schedule();
@@ -82,8 +80,8 @@ class _BattleScreenState extends ConsumerState<BattleScreen> {
             _log = e.kind == EventKind.ultimate
                 ? '${u.name}: ${u.cls.ultimateName}!'
                 : e.kind == EventKind.heal
-                    ? '${u.name} sargı yaptı'
-                    : '${u.name} saldırdı';
+                ? '${u.name} sargı yaptı'
+                : '${u.name} saldırdı';
           case EventKind.death:
             _log = '${b.units[e.actor].name} düştü';
           case EventKind.end:
@@ -116,61 +114,66 @@ class _BattleScreenState extends ConsumerState<BattleScreen> {
         ),
         child: Padding(
           padding: const EdgeInsets.all(18),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text(o.result.won ? 'Zafer!' : 'Yenilgi',
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                o.result.won ? 'Zafer!' : 'Yenilgi',
                 style: TextStyle(
                   fontSize: 28,
                   fontWeight: FontWeight.w900,
                   color: o.result.won ? Palette.good : Palette.agate,
-                )),
-            if (o.result.won) Stars(o.result.stars, max: 3, size: 34),
-            const SizedBox(height: 6),
-            Text(
-              o.result.won
-                  ? '${o.result.rounds} turda kazandın.'
-                  : o.result.rounds >= Battle.maxRounds
-                      ? 'Süre doldu: ${Battle.maxRounds} turda bitiremeyen kaybeder.'
-                      : 'Kahramanlarını güçlendirip tekrar dene: seviye, yıldız, asker.',
-              textAlign: TextAlign.center,
-            ),
-            if (!o.reward.isEmpty) ...[
-              const SizedBox(height: 10),
-              const Text('Ödül', style: TextStyle(fontWeight: FontWeight.w900)),
-              const SizedBox(height: 4),
-              Wrap(spacing: 10, runSpacing: 6, alignment: WrapAlignment.center, children: [
-                for (final e in o.reward.entries) ResAmount(e.key, e.value, size: 16),
-              ]),
-            ],
-            if (o.firstClear && widget.stage + 1 == speedUnlockStage ||
-                o.firstClear && widget.stage + 1 == autoUnlockStage) ...[
-              const SizedBox(height: 8),
+                ),
+              ),
+              if (o.result.won) Stars(o.result.stars, max: 3, size: 34),
+              const SizedBox(height: 6),
               Text(
-                widget.stage + 1 == speedUnlockStage ? 'Yeni: 2x hız açıldı!' : 'Yeni: Otomatik savaş açıldı!',
-                style: const TextStyle(fontWeight: FontWeight.w900, color: Palette.tile),
+                o.result.won
+                    ? '${o.result.rounds} turda kazandın.'
+                    : o.result.rounds >= Battle.maxRounds
+                    ? 'Süre doldu: ${Battle.maxRounds} turda bitiremeyen kaybeder.'
+                    : 'Kahramanlarını güçlendirip tekrar dene: seviye, yıldız, asker.',
+                textAlign: TextAlign.center,
+              ),
+              if (!o.reward.isEmpty) ...[
+                const SizedBox(height: 10),
+                const Text('Ödül', style: TextStyle(fontWeight: FontWeight.w900)),
+                const SizedBox(height: 4),
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 6,
+                  alignment: WrapAlignment.center,
+                  children: [for (final e in o.reward.entries) ResAmount(e.key, e.value, size: 16)],
+                ),
+              ],
+              if (o.firstClear && widget.stage + 1 == speedUnlockStage ||
+                  o.firstClear && widget.stage + 1 == autoUnlockStage) ...[
+                const SizedBox(height: 8),
+                Text(
+                  widget.stage + 1 == speedUnlockStage ? 'Yeni: 2x hız açıldı!' : 'Yeni: Otomatik savaş açıldı!',
+                  style: const TextStyle(fontWeight: FontWeight.w900, color: Palette.tile),
+                ),
+              ],
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  Expanded(
+                    child: GlossButton(label: 'Geri', color: GlossColor.light, onPressed: () => Navigator.pop(ctx, 0)),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: GlossButton(
+                      label: o.result.won ? 'Sıradaki' : 'Tekrar',
+                      color: GlossColor.red,
+                      onPressed: o.result.won && g.state.highestStage >= campaignStages
+                          ? null
+                          : () => Navigator.pop(ctx, 1),
+                    ),
+                  ),
+                ],
               ),
             ],
-            const SizedBox(height: 14),
-            Row(children: [
-              Expanded(
-                child: ChunkyButton(
-                  label: 'Geri',
-                  color: Palette.surface,
-                  foreground: Palette.ink,
-                  onPressed: () => Navigator.pop(ctx, 0),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: ChunkyButton(
-                  label: o.result.won ? 'Sıradaki' : 'Tekrar',
-                  color: Palette.agate,
-                  onPressed: o.result.won && g.state.highestStage >= campaignStages
-                      ? null
-                      : () => Navigator.pop(ctx, 1),
-                ),
-              ),
-            ]),
-          ]),
+          ),
         ),
       ),
     );
@@ -191,89 +194,105 @@ class _BattleScreenState extends ConsumerState<BattleScreen> {
     final stage = Campaign.stage(widget.stage);
     return Scaffold(
       backgroundColor: Palette.dust,
-      body: Stack(children: [
-        Positioned.fill(child: GameWidget(game: _scene)),
-        SafeArea(
-          child: Column(children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(8, 6, 8, 0),
-              child: Row(children: [
-                Chunky(
-                  padding: const EdgeInsets.all(6),
-                  color: Palette.surface,
-                  onTap: () => Navigator.of(context).maybePop(),
-                  child: const Icon(Icons.arrow_back, size: 22),
+      body: Stack(
+        children: [
+          Positioned.fill(child: GameWidget(game: _scene)),
+          SafeArea(
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(8, 6, 8, 0),
+                  child: Row(
+                    children: [
+                      Chunky(
+                        padding: const EdgeInsets.all(6),
+                        color: Palette.surface,
+                        onTap: () => Navigator.of(context).maybePop(),
+                        child: const Icon(Icons.arrow_back, size: 22),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: Palette.shadow.withValues(alpha: 0.92),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(color: Palette.ink, width: 2),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Bölüm ${widget.stage}${stage.boss ? ' · Patron' : ''} · ${stage.region.name}',
+                                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900),
+                              ),
+                              Text(
+                                _log,
+                                style: const TextStyle(color: Palette.sand, fontWeight: FontWeight.w700, fontSize: 12),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: Palette.shadow.withValues(alpha: 0.92),
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: Palette.ink, width: 2),
+                const Spacer(),
+                // Kahraman şeridi: enerjisi dolan karta dokun → ultimate.
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  child: Row(children: [for (final i in player) Expanded(child: _heroCard(i))]),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(10, 6, 10, 8),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: GlossButton(
+                          label: fast ? '2x' : '1x',
+                          icon: speedOk ? Icons.fast_forward : Icons.lock,
+                          color: fast ? GlossColor.yellow : GlossColor.light,
+                          onPressed: speedOk
+                              ? () => setState(() {
+                                  _prefFast = !_prefFast;
+                                  if (!_done && _timer != null) _schedule();
+                                  _scene.speed = fast ? 2 : 1;
+                                })
+                              : null,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: GlossButton(
+                          label: 'Otomatik',
+                          icon: autoOk ? Icons.smart_toy : Icons.lock,
+                          color: auto ? GlossColor.blue : GlossColor.light,
+                          onPressed: autoOk
+                              ? () => setState(() {
+                                  _prefAuto = !_prefAuto;
+                                  b.autoPlayer = auto;
+                                })
+                              : null,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (!speedOk || !autoOk)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Text(
+                      !speedOk
+                          ? '2x hız $speedUnlockStage. bölümde açılır'
+                          : 'Otomatik $autoUnlockStage. bölümde açılır',
+                      style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700),
                     ),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('Bölüm ${widget.stage}${stage.boss ? ' · Patron' : ''} · ${stage.region.name}',
-                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900)),
-                      Text(_log, style: const TextStyle(color: Palette.sand, fontWeight: FontWeight.w700, fontSize: 12)),
-                    ]),
                   ),
-                ),
-              ]),
+              ],
             ),
-            const Spacer(),
-            // Kahraman şeridi: enerjisi dolan karta dokun → ultimate.
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 6),
-              child: Row(children: [for (final i in player) Expanded(child: _heroCard(i))]),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(10, 6, 10, 8),
-              child: Row(children: [
-                Expanded(
-                  child: ChunkyButton(
-                    label: fast ? '2x' : '1x',
-                    icon: speedOk ? Icons.fast_forward : Icons.lock,
-                    color: fast ? Palette.brass : Palette.surface,
-                    foreground: fast ? Colors.white : Palette.ink,
-                    onPressed: speedOk
-                        ? () => setState(() {
-                              _prefFast = !_prefFast;
-                              if (!_done && _timer != null) _schedule();
-                              _scene.speed = fast ? 2 : 1;
-                            })
-                        : null,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: ChunkyButton(
-                    label: 'Otomatik',
-                    icon: autoOk ? Icons.smart_toy : Icons.lock,
-                    color: auto ? Palette.tile : Palette.surface,
-                    foreground: auto ? Colors.white : Palette.ink,
-                    onPressed: autoOk
-                        ? () => setState(() {
-                              _prefAuto = !_prefAuto;
-                              b.autoPlayer = auto;
-                            })
-                        : null,
-                  ),
-                ),
-              ]),
-            ),
-            if (!speedOk || !autoOk)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: Text(
-                  !speedOk ? '2x hız $speedUnlockStage. bölümde açılır' : 'Otomatik $autoUnlockStage. bölümde açılır',
-                  style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700),
-                ),
-              ),
-          ]),
-        ),
-      ]),
+          ),
+        ],
+      ),
     );
   }
 
@@ -298,19 +317,27 @@ class _BattleScreenState extends ConsumerState<BattleScreen> {
             ),
             boxShadow: const [BoxShadow(color: Palette.ink, offset: Offset(0, 3))],
           ),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Icon(u.alive ? classIcon(u.cls) : Icons.close, color: Colors.white, size: 22),
-            Text(u.name,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(u.alive ? classIcon(u.cls) : Icons.close, color: Colors.white, size: 22),
+              Text(
+                u.name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 11)),
-            const SizedBox(height: 3),
-            Bar(value: u.hp / u.maxHp, color: Palette.hp, height: 6),
-            const SizedBox(height: 2),
-            Bar(value: u.energy / Battle.energyMax, color: Palette.energy, height: 6),
-            if (ready)
-              const Text('ULTİ!', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 10)),
-          ]),
+                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 11),
+              ),
+              const SizedBox(height: 3),
+              Bar(value: u.hp / u.maxHp, color: Palette.hp, height: 6),
+              const SizedBox(height: 2),
+              Bar(value: u.energy / Battle.energyMax, color: Palette.energy, height: 6),
+              if (ready)
+                const Text(
+                  'ULTİ!',
+                  style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 10),
+                ),
+            ],
+          ),
         ),
       ),
     );

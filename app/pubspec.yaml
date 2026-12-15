@@ -67,6 +67,7 @@ flutter:
     - assets/images/chars/
     - assets/images/rooms/
     - assets/images/stations/
+    - assets/images/portraits/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

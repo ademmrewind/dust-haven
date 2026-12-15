@@ -9,20 +9,13 @@ import 'ui/theme.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
-  runApp(ProviderScope(
-    overrides: [prefsProvider.overrideWithValue(prefs)],
-    child: const DustHavenApp(),
-  ));
+  runApp(ProviderScope(overrides: [prefsProvider.overrideWithValue(prefs)], child: const DustHavenApp()));
 }
 
 class DustHavenApp extends StatelessWidget {
   const DustHavenApp({super.key});
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
-        title: 'Dust Haven',
-        debugShowCheckedModeBanner: false,
-        theme: buildTheme(),
-        home: const HomeShell(),
-      );
+  Widget build(BuildContext context) =>
+      MaterialApp(title: 'Dust Haven', debugShowCheckedModeBanner: false, theme: buildTheme(), home: const HomeShell());
 }

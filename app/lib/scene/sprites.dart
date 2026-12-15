@@ -26,22 +26,29 @@ abstract final class Outfit {
   static const worker = 'hanci';
 
   static String hero(HeroClass c) => switch (c) {
-        HeroClass.guardian => 'guardian',
-        HeroClass.raider => 'raider',
-        HeroClass.marksman => 'marksman',
-        HeroClass.medic => 'medic',
-        HeroClass.engineer => 'engineer',
-      };
+    HeroClass.guardian => 'guardian',
+    HeroClass.raider => 'raider',
+    HeroClass.marksman => 'marksman',
+    HeroClass.medic => 'medic',
+    HeroClass.engineer => 'engineer',
+  };
 
   static String enemy(HeroClass c) => switch (c) {
-        HeroClass.guardian || HeroClass.engineer => 'akinci_heavy',
-        HeroClass.marksman || HeroClass.medic => 'akinci_sniper',
-        HeroClass.raider => 'akinci',
-      };
+    HeroClass.guardian || HeroClass.engineer => 'akinci_heavy',
+    HeroClass.marksman || HeroClass.medic => 'akinci_sniper',
+    HeroClass.raider => 'akinci',
+  };
 
   static const all = [
-    'hanci', 'guardian', 'raider', 'marksman', 'medic', 'engineer',
-    'akinci', 'akinci_heavy', 'akinci_sniper',
+    'hanci',
+    'guardian',
+    'raider',
+    'marksman',
+    'medic',
+    'engineer',
+    'akinci',
+    'akinci_heavy',
+    'akinci_sniper',
   ];
 }
 
@@ -65,12 +72,7 @@ class CharSprites {
 
   SpriteAnimation anim(String outfit, Anim a, Facing f) {
     final row = a.index * 2 + f.index;
-    return _sheets[outfit]!.createAnimation(
-      row: row,
-      stepTime: a.step,
-      loop: a.loop,
-      to: a.frames,
-    );
+    return _sheets[outfit]!.createAnimation(row: row, stepTime: a.step, loop: a.loop, to: a.frames);
   }
 }
 

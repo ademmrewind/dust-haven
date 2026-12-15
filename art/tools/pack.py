@@ -53,7 +53,15 @@ def pack_rooms():
                 os.path.join(ASSETS, sub, f"{n}.png"), optimize=True)
 
 
+def pack_portraits():
+    os.makedirs(os.path.join(ASSETS, "portraits"), exist_ok=True)
+    for o in OUTFITS:
+        shrink(os.path.join(RENDERS, "portraits", f"{o}.png"), 256).save(
+            os.path.join(ASSETS, "portraits", f"{o}.png"), optimize=True)
+
+
 pack_chars()
 pack_rooms()
+pack_portraits()
 total = sum(os.path.getsize(os.path.join(dp, f)) for dp, _, fs in os.walk(ASSETS) for f in fs)
 print(f"PACKED {ASSETS} {total / 1e6:.1f} MB")

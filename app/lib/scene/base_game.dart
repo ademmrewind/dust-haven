@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+
 import 'package:flame/components.dart';
 import 'package:flame/game.dart' hide Game;
 import 'package:flame/events.dart';
@@ -14,12 +15,7 @@ import 'sprites.dart';
 
 /// Hanın avlusu: bina odaları, istasyonlar, çalışan işçiler, üretim baloncukları.
 class BaseGame extends FlameGame with ScaleDetector, TapDetector, ScrollDetector {
-  BaseGame({
-    required this.logic,
-    required this.now,
-    required this.onOpenBuilding,
-    required this.onCollect,
-  });
+  BaseGame({required this.logic, required this.now, required this.onOpenBuilding, required this.onCollect});
 
   /// Güncel oyun durumu (her karede okunur).
   final Game Function() logic;
@@ -188,15 +184,20 @@ class _Courtyard extends Component {
 
 /// İstasyon yuvalarının oda içindeki yerleri (oda merkezine göre).
 const stationSlots = <(double, double)>[
-  (0.1, 1.05), (-0.95, 1.05), (1.15, 1.05),
-  (0.1, 0.0), (-0.95, 0.0), (1.15, 0.0),
-  (0.1, -1.05), (-0.95, -1.05), (1.15, -1.05),
+  (0.1, 1.05),
+  (-0.95, 1.05),
+  (1.15, 1.05),
+  (0.1, 0.0),
+  (-0.95, 0.0),
+  (1.15, 0.0),
+  (0.1, -1.05),
+  (-0.95, -1.05),
+  (1.15, -1.05),
   (-0.4, -1.75),
 ];
 
 class RoomComponent extends PositionComponent with HasGameReference<BaseGame> {
-  RoomComponent({required this.type, required this.origin, required this.rank})
-      : super(priority: rank * 1000);
+  RoomComponent({required this.type, required this.origin, required this.rank}) : super(priority: rank * 1000);
 
   final BuildingType type;
   final (double, double) origin;
@@ -298,12 +299,12 @@ class StationSprite extends SpriteComponent {
 /// İstasyonlar arasında yürüyüp çalışan işçi.
 class _Worker extends Actor {
   _Worker(this.room, this.seed)
-      : super(
-          sprites: room.game.chars,
-          outfit: Outfit.worker,
-          position: Vector2.zero(),
-          scaleFactor: Iso.roomPpu / Iso.charPpu * 0.78,
-        );
+    : super(
+        sprites: room.game.chars,
+        outfit: Outfit.worker,
+        position: Vector2.zero(),
+        scaleFactor: Iso.roomPpu / Iso.charPpu * 0.78,
+      );
 
   final RoomComponent room;
   final int seed;
@@ -416,8 +417,10 @@ class _RoomOverlay extends Component {
           color: color,
           shadows: stroke == null
               ? null
-              : [for (final o in const [Offset(1.5, 1.5), Offset(-1.5, 1.5), Offset(1.5, -1.5), Offset(-1.5, -1.5)])
-                  Shadow(color: stroke, offset: o)],
+              : [
+                  for (final o in const [Offset(1.5, 1.5), Offset(-1.5, 1.5), Offset(1.5, -1.5), Offset(-1.5, -1.5)])
+                    Shadow(color: stroke, offset: o),
+                ],
         ),
       ),
       textDirection: TextDirection.ltr,
@@ -426,15 +429,15 @@ class _RoomOverlay extends Component {
   }
 
   TextPainter _icon(IconData icon, double size, Color color) => _iconCache.putIfAbsent(
-        icon,
-        () => TextPainter(
-          text: TextSpan(
-            text: String.fromCharCode(icon.codePoint),
-            style: TextStyle(fontFamily: icon.fontFamily, package: icon.fontPackage, fontSize: size, color: color),
-          ),
-          textDirection: TextDirection.ltr,
-        )..layout(),
-      );
+    icon,
+    () => TextPainter(
+      text: TextSpan(
+        text: String.fromCharCode(icon.codePoint),
+        style: TextStyle(fontFamily: icon.fontFamily, package: icon.fontPackage, fontSize: size, color: color),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout(),
+  );
 
   @override
   void render(Canvas canvas) {
@@ -457,8 +460,12 @@ class _RoomOverlay extends Component {
       lv.paint(canvas, Offset(label.x - lv.width / 2, label.y + 32 - lv.height / 2));
     } else {
       final locked = g.state.hqLevel < t.unlockHq;
-      final s = _text(locked ? 'Avlu ${t.unlockHq}\'te açılır' : 'Kurmak için dokun', 15,
-          locked ? Palette.sand : const Color(0xFFB8F5A0), stroke: Palette.ink);
+      final s = _text(
+        locked ? 'Avlu ${t.unlockHq}\'te açılır' : 'Kurmak için dokun',
+        15,
+        locked ? Palette.sand : const Color(0xFFB8F5A0),
+        stroke: Palette.ink,
+      );
       s.paint(canvas, Offset(label.x - s.width / 2, label.y + 22));
     }
 
@@ -469,7 +476,10 @@ class _RoomOverlay extends Component {
       final total = Economy.upgradeSeconds(t, b.level + 1);
       final w = 150.0;
       final rect = Rect.fromCenter(center: Offset(top.x, top.y), width: w, height: 16);
-      canvas.drawRRect(RRect.fromRectAndRadius(rect.inflate(3), const Radius.circular(10)), Paint()..color = Palette.ink);
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(rect.inflate(3), const Radius.circular(10)),
+        Paint()..color = Palette.ink,
+      );
       canvas.drawRRect(RRect.fromRectAndRadius(rect, const Radius.circular(8)), Paint()..color = Palette.sand);
       final done = (1 - left / math.max(1, total)).clamp(0.0, 1.0);
       canvas.drawRRect(
